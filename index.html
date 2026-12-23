@@ -1,37 +1,235 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#10131b">
-<title>مكتبتي | My Movie Library</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مكتبتي للأفلام والمسلسلات</title>
 <style>
-:root{color-scheme:dark;--bg:#10131b;--panel:#191f2b;--muted:#9ba6b8;--accent:#7cdbb0;--line:#293243}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -20%,#263d45 0,transparent 42%),var(--bg);color:#f5f7fb;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-header{position:sticky;top:0;background:#10131bef;backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:16px max(5vw,18px);display:flex;align-items:center;justify-content:space-between;z-index:2}
-.brand{font-size:20px;font-weight:800}.brand span{color:var(--accent)}nav{display:flex;gap:8px;flex-wrap:wrap}button,input{font:inherit}button{border:1px solid var(--line);background:var(--panel);color:#fff;border-radius:12px;padding:10px 15px;cursor:pointer}button.primary{background:var(--accent);color:#102018;border:0;font-weight:750}
-main{max-width:1100px;margin:auto;padding:36px 18px}.hero{padding:30px 0 24px}.eyebrow{color:var(--accent);font-weight:700}.hero h1{font-size:clamp(30px,6vw,52px);margin:8px 0}.hero p{color:var(--muted);max-width:650px;line-height:1.8}
-.search{display:flex;gap:10px;max-width:700px;margin-top:22px}.search input{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;color:white}
-.tabs{display:flex;gap:8px;margin:28px 0 18px;flex-wrap:wrap}.tabs button.active{border-color:var(--accent);color:var(--accent)}
-.section-head{display:flex;justify-content:space-between;align-items:center;margin:20px 0}.section-head h2{font-size:21px}
-.empty{border:1px dashed #3a4659;border-radius:18px;padding:36px 20px;text-align:center;color:var(--muted);line-height:1.9}.empty strong{display:block;color:white;font-size:18px;margin-bottom:6px}
-.note{font-size:13px;color:var(--muted);margin-top:24px}
-@media(max-width:560px){header{padding:12px 14px}.brand{font-size:17px}.search{flex-direction:column}.search button{width:100%}}
-</style></head>
+body{margin:0;background:#10131b;color:white;font-family:Arial,sans-serif;padding:20px}
+main{max-width:750px;margin:auto}
+h1{color:#7cdbb0}
+.box{background:#1b2230;padding:18px;border-radius:14px;margin:15px 0}
+input,select,button{box-sizing:border-box;width:100%;padding:13px;margin:6px 0;border-radius:9px;border:1px solid #394355;background:#101722;color:white;font-size:16px}
+button{background:#7cdbb0;color:#102018;font-weight:bold;border:0}
+.secondary{background:#30394a;color:white}
+.item{background:#252e3d;padding:14px;margin:9px 0;border-radius:10px}
+small{color:#aab5c5}
+#status{color:#7cdbb0;line-height:1.7}
+</style>
+</head>
 <body>
-<header><div class="brand">مكتبتي <span>●</span></div><nav><button id="libraryBtn">قائمتي</button><button id="connectBtn">إعداد الربط</button></nav></header>
 <main>
-<section class="hero"><div class="eyebrow">مكتبتك، أينما كنت</div><h1>كل أفلامك ومسلسلاتك بمكان واحد</h1><p>ابحث عن عمل، أضفه إلى قائمتك، ونظّم حلقاتك وروابط ملفاتك الخاصة. ستتم مزامنة المكتبة بين أجهزتك بعد إعداد الحساب.</p>
-<div class="search"><input id="query" placeholder="ابحث عن فيلم أو مسلسل..." autocomplete="off"><button class="primary" id="searchBtn">بحث</button></div></section>
-<div class="tabs"><button class="active" data-tab="all">الكل</button><button data-tab="movie">أفلام</button><button data-tab="tv">مسلسلات</button><button data-tab="saved">قائمتي</button></div>
-<div class="section-head"><h2 id="heading">مكتبتي</h2><span id="count" style="color:var(--muted)">0 عناصر</span></div>
-<div id="content" class="empty"><strong>أهلاً بك في مكتبتك الجديدة</strong>سيظهر هنا ما تضيفه إلى قائمتك. الخطوة التالية ربط قاعدة البيانات واستيراد ملفات PixelDrain.</div>
-<p class="note">نسخة تأسيسية فقط: لم يتم تفعيل تسجيل الدخول أو البحث الفعلي أو استيراد الملفات أو تشغيل الفيديو بعد.</p>
+<h1>🎬 مكتبتي</h1>
+<p>مكتبتك الخاصة للأفلام والمسلسلات</p>
+
+<section class="box" id="auth">
+<h3>تسجيل الدخول</h3>
+<input id="email" type="email" placeholder="البريد الإلكتروني">
+<input id="password" type="password" placeholder="كلمة المرور">
+<button id="login">دخول</button>
+<button class="secondary" id="signup">إنشاء حساب جديد</button>
+</section>
+
+<section class="box" id="library" hidden>
+<h3>إضافة إلى مكتبتي</h3>
+<input id="title" placeholder="اسم الفيلم أو المسلسل">
+<select id="type">
+<option value="movie">فيلم</option>
+<option value="tv">مسلسل</option>
+</select>
+<button id="add">إضافة إلى قائمتي</button>
+<button class="secondary" id="logout">تسجيل الخروج</button>
+<p id="status"></p>
+</section>
+
+<section class="box">
+<h3>قائمتي</h3>
+<div id="items">سجّل الدخول لعرض قائمتك.</div>
+</section>
 </main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const tabs=[...document.querySelectorAll('[data-tab]')];let tab='all';
-tabs.forEach(b=>b.addEventListener('click',()=>{tabs.forEach(x=>x.classList.remove('active'));b.classList.add('active');tab=b.dataset.tab;document.getElementById('heading').textContent=tab==='saved'?'قائمتي':tab==='movie'?'الأفلام':tab==='tv'?'المسلسلات':'مكتبتي';}));
-document.getElementById('searchBtn').addEventListener('click',()=>{const q=document.getElementById('query').value.trim();if(q)alert('سيتم تفعيل البحث وربطه بـ TMDB في المرحلة التالية.');});
-document.getElementById('query').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('searchBtn').click();});
-document.getElementById('connectBtn').addEventListener('click',()=>alert('سنضيف إعدادات Supabase الآمنة بعد تجهيز الخادم.'));
-document.getElementById('libraryBtn').addEventListener('click',()=>tabs.find(x=>x.dataset.tab==='saved').click());
-</script></body></html>
+const URL = "https://exnhgyvbaehryaslbkjm.supabase.co";
+const KEY = "sb_publishable_cmX0jiAfv20sbzq_rOQLZw_F72r8xD8";
+
+const db = window.supabase.createClient(URL, KEY);
+
+let user = null;
+const el = id => document.getElementById(id);
+
+function message(t){
+  el("status").textContent = t;
+}
+
+function updateScreen(){
+  el("auth").hidden = !!user;
+  el("library").hidden = !user;
+
+  if(!user){
+    el("items").textContent = "سجّل الدخول لعرض قائمتك.";
+  }
+}
+
+async function login(){
+  const email = el("email").value.trim();
+  const password = el("password").value;
+
+  if(!email || !password){
+    alert("أدخل البريد وكلمة المرور");
+    return;
+  }
+
+  const {error} = await db.auth.signInWithPassword({
+    email,password
+  });
+
+  if(error) alert(error.message);
+}
+
+async function signup(){
+  const email = el("email").value.trim();
+  const password = el("password").value;
+
+  if(!email || password.length < 6){
+    alert("أدخل بريداً صحيحاً وكلمة مرور من 6 أحرف على الأقل");
+    return;
+  }
+
+  const {data,error} = await db.auth.signUp({
+    email,password
+  });
+
+  if(error) alert(error.message);
+  else if(!data.session){
+    alert("تم إنشاء الحساب. افحص بريدك الإلكتروني لتأكيد التسجيل.");
+  } else {
+    alert("تم إنشاء الحساب بنجاح");
+  }
+}
+
+async function loadItems(){
+  if(!user) return;
+
+  el("items").textContent = "جارٍ تحميل القائمة...";
+
+  const {data,error} = await db
+    .from("library_items")
+    .select("media_items(id,title,media_type)")
+    .order("added_at",{ascending:false});
+
+  if(error){
+    el("items").textContent = "خطأ: " + error.message;
+    return;
+  }
+
+  const items = (data || [])
+    .map(x => x.media_items)
+    .filter(Boolean);
+
+  el("items").replaceChildren();
+
+  if(!items.length){
+    el("items").textContent = "قائمتك فارغة حالياً.";
+    return;
+  }
+
+  items.forEach(item => {
+    const div = document.createElement("div");
+    div.className = "item";
+
+    const name = document.createElement("strong");
+    name.textContent = item.title;
+
+    const type = document.createElement("small");
+    type.textContent = item.media_type === "movie" ? " — فيلم" : " — مسلسل";
+
+    div.append(name,type);
+    el("items").append(div);
+  });
+}
+
+async function addItem(){
+  if(!user) return;
+
+  const title = el("title").value.trim();
+  const media_type = el("type").value;
+
+  if(!title){
+    message("اكتب اسم العمل أولاً.");
+    return;
+  }
+
+  el("add").disabled = true;
+  message("جارٍ الحفظ...");
+
+  try{
+    const {data:existing,error:findError} = await db
+      .from("media_items")
+      .select("id")
+      .eq("title",title)
+      .eq("media_type",media_type)
+      .limit(1)
+      .maybeSingle();
+
+    if(findError) throw findError;
+
+    let mediaId = existing?.id;
+
+    if(!mediaId){
+      const {data,error} = await db
+        .from("media_items")
+        .insert({title,media_type})
+        .select("id")
+        .single();
+
+      if(error) throw error;
+      mediaId = data.id;
+    }
+
+    const {error:saveError} = await db
+      .from("library_items")
+      .upsert(
+        {user_id:user.id,media_id:mediaId},
+        {onConflict:"user_id,media_id"}
+      );
+
+    if(saveError) throw saveError;
+
+    el("title").value = "";
+    message("تمت الإضافة بنجاح!");
+    await loadItems();
+
+  }catch(error){
+    message("تعذر الحفظ: " + error.message);
+  }finally{
+    el("add").disabled = false;
+  }
+}
+
+el("login").onclick = login;
+el("signup").onclick = signup;
+el("add").onclick = addItem;
+
+el("logout").onclick = async () => {
+  await db.auth.signOut();
+};
+
+db.auth.onAuthStateChange((_event,session)=>{
+  user = session?.user || null;
+  updateScreen();
+  if(user) loadItems();
+});
+
+async function start(){
+  const {data} = await db.auth.getSession();
+  user = data.session?.user || null;
+  updateScreen();
+  if(user) await loadItems();
+}
+
+start();
+</script>
+</body>
+</html>
