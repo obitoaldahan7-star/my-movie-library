@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101522">
+<title>مكتبتي | أفلام ومسلسلات</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1220;--panel:#171f30;--muted:#aab5c8;--accent:#78e0bd;--line:#2b3850}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f7fb;font-family:Arial,Tahoma,sans-serif}
+header{padding:24px 16px 18px;background:linear-gradient(135deg,#18283b,#101522);border-bottom:1px solid var(--line)}
+.wrap{max-width:1100px;margin:auto;padding:0 14px}h1{margin:0 0 8px;font-size:27px;color:var(--accent)}header p{margin:0;color:var(--muted)}
+main{padding-top:18px;padding-bottom:50px}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:16px}
+input,button{font:inherit;border-radius:10px;padding:12px;border:1px solid var(--line)}
+input{background:#121a29;color:white;flex:1;min-width:190px}
+button{background:var(--accent);color:#082019;font-weight:bold;cursor:pointer}
+button.secondary{background:#263348;color:#fff}
+.tabs{display:flex;gap:8px;margin:12px 0 18px}.tabs button{flex:1}
+.tabs button.active{outline:2px solid var(--accent)}
+.status{color:var(--muted);padding:10px 2px;line-height:1.7}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;overflow:hidden;cursor:pointer}
+.poster{width:100%;aspect-ratio:2/3;object-fit:cover;background:#263348;display:block}
+.poster.empty{display:grid;place-items:center;color:#71809a;font-size:42px}
+.cardbody{padding:10px}.card h3{font-size:15px;line-height:1.5;margin:0 0 5px}.muted{color:var(--muted);font-size:12px;line-height:1.5}
+.section-title{margin:20px 0 12px;font-size:19px}
+.detail{display:flex;gap:16px;background:var(--panel);padding:14px;border:1px solid var(--line);border-radius:14px;margin-bottom:16px}
+.detail img{width:110px;max-height:165px;object-fit:cover;border-radius:8px}
+.detail h2{margin:0 0 8px;font-size:20px}.detail p{color:var(--muted);line-height:1.6;margin:6px 0}
+.episodes{display:grid;gap:8px}.episode{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.episode button{padding:9px 12px;white-space:nowrap}
+#playerBox{display:none;background:#000;border-radius:13px;overflow:hidden;margin:16px 0}
+video{width:100%;max-height:70vh;background:#000}
+.smallnote{font-size:12px;color:#8592a8;margin-top:22px}
+@media(max-width:520px){.detail{gap:10px}.detail img{width:86px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>🎬 مكتبتي</h1><p>أفلامك ومسلسلاتك الموجودة على PixelDrain</p></div></header>
+<main class="wrap">
+  <div class="toolbar">
+    <input id="search" type="search" placeholder="ابحث عن فيلم أو مسلسل أو حلقة">
+    <button id="refresh">تحديث المكتبة</button>
+  </div>
+  <div id="status" class="status">اضغط «تحديث المكتبة» لقراءة ملفات حسابك.</div>
+  <div id="playerBox"><video id="player" controls playsinline></video></div>
+  <div class="tabs">
+    <button id="seriesTab" class="active">المسلسلات</button>
+    <button id="moviesTab" class="secondary">الأفلام</button>
+    <button id="otherTab" class="secondary">ملفات أخرى</button>
+  </div>
+  <section id="content"></section>
+  <p class="smallnote">إذا لم تظهر صورة أو تفاصيل عمل معيّن، قد يكون اسم الملف بحاجة إلى تعديل أو قد لا تتوفر بياناته في TMDB.</p>
+</main>
+<script>
+let allFiles = [];
+let currentTab = "tv";
+const $ = id => document.getElementById(id);
+const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function setStatus(message){ $("status").textContent = message; }
+function formatSize(bytes){
+  if(!bytes) return "";
+  const units=["B","KB","MB","GB"]; let n=bytes, i=0;
+  while(n>=1024 && i<3){n/=1024;i++;}
+  return n.toFixed(i?1:0)+" "+units[i];
+}
+async function loadLibrary(){
+  setStatus("عم حمّل ملفات حسابك...");
+  $("content").innerHTML="";
+  try{
+    const response=await fetch("/api/library",{cache:"no-store"});
+    const data=await response.json();
+    if(!response.ok) throw new Error(data.error || "حدث خطأ أثناء تحميل المكتبة");
+    allFiles=data.files || [];
+    setStatus("تم العثور على "+allFiles.length+" ملف.");
+    render();
+  }catch(error){
+    setStatus(error.message+" إذا كانت هذه أول مرة، تأكد من إضافة مفاتيح API في Render.");
+  }
+}
+function groupedTitles(files){
+  const map=new Map();
+  for(const file of files){
+    const key=(file.title||file.name).toLowerCase();
+    if(!map.has(key)) map.set(key,{title:file.title||file.name,details:file.details,files:[]});
+    map.get(key).files.push(file);
+  }
+  return [...map.values()];
+}
+function render(){
+  const q=$("search").value.trim().toLowerCase();
+  const content=$("content"); content.innerHTML="";
+  let files=allFiles.filter(f => (f.name||"").toLowerCase().includes(q) || (f.title||"").toLowerCase().includes(q));
+  if(currentTab==="tv" || currentTab==="movie"){
+    const groups=groupedTitles(files.filter(f=>f.type===currentTab));
+    if(!groups.length){content.innerHTML='<p class="status">ما في نتائج بهالقسم حالياً.</p>';return;}
+    const grid=document.createElement("div"); grid.className="grid";
+    groups.forEach((g,index)=>{
+      const card=document.createElement("article"); card.className="card";
+      const poster=g.details?.poster
+        ? `<img class="poster" src="${esc(g.details.poster)}" alt="">`
+        : `<div class="poster empty">🎞️</div>`;
+      card.innerHTML=poster+`<div class="cardbody"><h3>${esc(g.details?.title||g.title)}</h3><div class="muted">${g.files.length} ملف${g.details?.year?" · "+esc(g.details.year):""}</div></div>`;
+      card.addEventListener("click",()=>showTitle(g.title,currentTab));
+      grid.appendChild(card);
+    });
+    content.appendChild(grid);
+  }else{
+    const other=files.filter(f=>f.type==="unknown");
+    if(!other.length){content.innerHTML='<p class="status">ما في ملفات غير مصنفة.</p>';return;}
+    const list=document.createElement("div");list.className="episodes";
+    other.forEach(f=>{
+      const row=document.createElement("div");row.className="episode";
+      row.innerHTML=`<div><strong>${esc(f.name)}</strong><div class="muted">${formatSize(f.size)}</div></div><button>تشغيل</button>`;
+      row.querySelector("button").addEventListener("click",()=>play(f));
+      list.appendChild(row);
+    });
+    content.appendChild(list);
+  }
+}
+function showTitle(title,type){
+  const files=allFiles.filter(f=>f.type===type && (f.title||f.name).toLowerCase()===title.toLowerCase());
+  if(!files.length)return;
+  const info=files[0].details;
+  const content=$("content");content.innerHTML="";
+  const detail=document.createElement("div");detail.className="detail";
+  if(info?.poster) detail.innerHTML=`<img src="${esc(info.poster)}" alt=""><div><h2>${esc(info.title||title)}</h2><p>${esc(info.year||"")}${info.rating?" · ⭐ "+Number(info.rating).toFixed(1):""}</p><p>${esc(info.overview||"لا يوجد وصف متاح.")}</p></div>`;
+  else detail.innerHTML=`<div><h2>${esc(title)}</h2><p>لا تتوفر صورة أو تفاصيل من TMDB.</p></div>`;
+  content.appendChild(detail);
+  if(type==="tv"){
+    const seasons=[...new Set(files.map(f=>f.season||1))].sort((a,b)=>a-b);
+    seasons.forEach(season=>{
+      const heading=document.createElement("h3");heading.className="section-title";heading.textContent="الموسم "+season;content.appendChild(heading);
+      const list=document.createElement("div");list.className="episodes";
+      files.filter(f=>(f.season||1)===season).sort((a,b)=>(a.episode||9999)-(b.episode||9999)).forEach(f=>{
+        const row=document.createElement("div");row.className="episode";
+        row.innerHTML=`<div><strong>${f.episode?"الحلقة "+f.episode:esc(f.name)}</strong><div class="muted">${esc(f.name)}</div></div><button>تشغيل</button>`;
+        row.querySelector("button").addEventListener("click",()=>play(f));list.appendChild(row);
+      });
+      content.appendChild(list);
+    });
+  }else{
+    const row=document.createElement("div");row.className="episode";
+    row.innerHTML=`<strong>${esc(files[0].name)}</strong><button>تشغيل الفيلم</button>`;
+    row.querySelector("button").addEventListener("click",()=>play(files[0]));content.appendChild(row);
+  }
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function play(file){
+  const box=$("playerBox"),video=$("player");
+  video.pause();video.src=file.streamUrl;box.style.display="block";video.load();
+  video.play().catch(()=>setStatus("اضغط زر التشغيل داخل مشغل الفيديو لبدء العرض."));
+  box.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function switchTab(tab){
+  currentTab=tab;
+  ["seriesTab","moviesTab","otherTab"].forEach(id=>$(id).classList.add("secondary"));
+  const selected=tab==="tv"?"seriesTab":tab==="movie"?"moviesTab":"otherTab";
+  $(selected).classList.remove("secondary");$(selected).classList.add("active");
+  render();
+}
+$("refresh").addEventListener("click",loadLibrary);
+$("search").addEventListener("input",render);
+$("seriesTab").addEventListener("click",()=>switchTab("tv"));
+$("moviesTab").addEventListener("click",()=>switchTab("movie"));
+$("otherTab").addEventListener("click",()=>switchTab("other"));
+</script>
+</body>
+</html>
