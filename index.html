@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10131b">
+<title>مكتبتي | My Movie Library</title>
+<style>
+:root{color-scheme:dark;--bg:#10131b;--panel:#191f2b;--muted:#9ba6b8;--accent:#7cdbb0;--line:#293243}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -20%,#263d45 0,transparent 42%),var(--bg);color:#f5f7fb;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+header{position:sticky;top:0;background:#10131bef;backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:16px max(5vw,18px);display:flex;align-items:center;justify-content:space-between;z-index:2}
+.brand{font-size:20px;font-weight:800}.brand span{color:var(--accent)}nav{display:flex;gap:8px;flex-wrap:wrap}button,input{font:inherit}button{border:1px solid var(--line);background:var(--panel);color:#fff;border-radius:12px;padding:10px 15px;cursor:pointer}button.primary{background:var(--accent);color:#102018;border:0;font-weight:750}
+main{max-width:1100px;margin:auto;padding:36px 18px}.hero{padding:30px 0 24px}.eyebrow{color:var(--accent);font-weight:700}.hero h1{font-size:clamp(30px,6vw,52px);margin:8px 0}.hero p{color:var(--muted);max-width:650px;line-height:1.8}
+.search{display:flex;gap:10px;max-width:700px;margin-top:22px}.search input{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;color:white}
+.tabs{display:flex;gap:8px;margin:28px 0 18px;flex-wrap:wrap}.tabs button.active{border-color:var(--accent);color:var(--accent)}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:20px 0}.section-head h2{font-size:21px}
+.empty{border:1px dashed #3a4659;border-radius:18px;padding:36px 20px;text-align:center;color:var(--muted);line-height:1.9}.empty strong{display:block;color:white;font-size:18px;margin-bottom:6px}
+.note{font-size:13px;color:var(--muted);margin-top:24px}
+@media(max-width:560px){header{padding:12px 14px}.brand{font-size:17px}.search{flex-direction:column}.search button{width:100%}}
+</style></head>
+<body>
+<header><div class="brand">مكتبتي <span>●</span></div><nav><button id="libraryBtn">قائمتي</button><button id="connectBtn">إعداد الربط</button></nav></header>
+<main>
+<section class="hero"><div class="eyebrow">مكتبتك، أينما كنت</div><h1>كل أفلامك ومسلسلاتك بمكان واحد</h1><p>ابحث عن عمل، أضفه إلى قائمتك، ونظّم حلقاتك وروابط ملفاتك الخاصة. ستتم مزامنة المكتبة بين أجهزتك بعد إعداد الحساب.</p>
+<div class="search"><input id="query" placeholder="ابحث عن فيلم أو مسلسل..." autocomplete="off"><button class="primary" id="searchBtn">بحث</button></div></section>
+<div class="tabs"><button class="active" data-tab="all">الكل</button><button data-tab="movie">أفلام</button><button data-tab="tv">مسلسلات</button><button data-tab="saved">قائمتي</button></div>
+<div class="section-head"><h2 id="heading">مكتبتي</h2><span id="count" style="color:var(--muted)">0 عناصر</span></div>
+<div id="content" class="empty"><strong>أهلاً بك في مكتبتك الجديدة</strong>سيظهر هنا ما تضيفه إلى قائمتك. الخطوة التالية ربط قاعدة البيانات واستيراد ملفات PixelDrain.</div>
+<p class="note">نسخة تأسيسية فقط: لم يتم تفعيل تسجيل الدخول أو البحث الفعلي أو استيراد الملفات أو تشغيل الفيديو بعد.</p>
+</main>
+<script>
+const tabs=[...document.querySelectorAll('[data-tab]')];let tab='all';
+tabs.forEach(b=>b.addEventListener('click',()=>{tabs.forEach(x=>x.classList.remove('active'));b.classList.add('active');tab=b.dataset.tab;document.getElementById('heading').textContent=tab==='saved'?'قائمتي':tab==='movie'?'الأفلام':tab==='tv'?'المسلسلات':'مكتبتي';}));
+document.getElementById('searchBtn').addEventListener('click',()=>{const q=document.getElementById('query').value.trim();if(q)alert('سيتم تفعيل البحث وربطه بـ TMDB في المرحلة التالية.');});
+document.getElementById('query').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('searchBtn').click();});
+document.getElementById('connectBtn').addEventListener('click',()=>alert('سنضيف إعدادات Supabase الآمنة بعد تجهيز الخادم.'));
+document.getElementById('libraryBtn').addEventListener('click',()=>tabs.find(x=>x.dataset.tab==='saved').click());
+</script></body></html>
