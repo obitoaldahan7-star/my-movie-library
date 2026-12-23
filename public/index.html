@@ -147,10 +147,8 @@ function showTitle(title,type){
   window.scrollTo({top:0,behavior:"smooth"});
 }
 function play(file){
-  const box=$("playerBox"),video=$("player");
-  video.pause();video.src=file.streamUrl;box.style.display="block";video.load();
-  video.play().catch(()=>setStatus("اضغط زر التشغيل داخل مشغل الفيديو لبدء العرض."));
-  box.scrollIntoView({behavior:"smooth",block:"start"});
+  const url = "https://pixeldrain.com/u/" + encodeURIComponent(file.id);
+  window.open(url, "_blank");
 }
 function switchTab(tab){
   currentTab=tab;
