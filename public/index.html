@@ -158,6 +158,7 @@ function switchTab(tab){
   render();
 }
 $("refresh").addEventListener("click",loadLibrary);
+  window.addEventListener("DOMContentLoaded", loadLibrary);
 $("search").addEventListener("input",render);
 $("seriesTab").addEventListener("click",()=>switchTab("tv"));
 $("moviesTab").addEventListener("click",()=>switchTab("movie"));
