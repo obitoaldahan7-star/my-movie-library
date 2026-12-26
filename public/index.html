@@ -192,10 +192,41 @@ function showTitle(title,type){
       const heading=document.createElement("h3");heading.className="section-title";heading.textContent="الموسم "+season;content.appendChild(heading);
       const list=document.createElement("div");list.className="episodes";
       files.filter(f=>(f.season||1)===season).sort((a,b)=>(a.episode||9999)-(b.episode||9999)).forEach(f=>{
-        const row=document.createElement("div");row.className="episode";
-        row.innerHTML=`<div><strong>${f.episode?"الحلقة "+f.episode:esc(f.name)}</strong><div class="muted">${esc(f.name)}</div></div><button>تشغيل</button>`;
-        row.querySelector("button").addEventListener("click",()=>play(f));
-row.querySelector("strong").addEventListener("click",()=>play(f));
+        const row=document.createElement("div");
+row.className="episode";
+
+const watchedKey="watched_"+f.id;
+const isWatched=localStorage.getItem(watchedKey)==="yes";
+
+row.innerHTML=`
+  <div>
+    <strong>${f.episode?"الحلقة "+f.episode:esc(f.name)}</strong>
+    <div class="muted">${esc(f.name)}</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+    <button>تشغيل</button>
+    <label style="display:flex;align-items:center;gap:5px;font-size:13px">
+      <input type="checkbox" class="watched" style="min-width:auto;flex:none" ${isWatched?"checked":""}>
+      تمت المشاهدة
+    </label>
+  </div>
+`;
+
+const checkbox=row.querySelector(".watched");
+
+checkbox.addEventListener("change",()=>{
+  localStorage.setItem(watchedKey,checkbox.checked?"yes":"no");
+});
+
+function startEpisode(){
+  localStorage.setItem(watchedKey,"yes");
+  checkbox.checked=true;
+  play(f);
+}
+
+row.querySelector("button").addEventListener("click",startEpisode);
+row.querySelector("strong").addEventListener("click",startEpisode);
+
 list.appendChild(row);
       });
       content.appendChild(list);
