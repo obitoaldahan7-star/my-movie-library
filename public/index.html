@@ -135,7 +135,9 @@ function showTitle(title,type){
       files.filter(f=>(f.season||1)===season).sort((a,b)=>(a.episode||9999)-(b.episode||9999)).forEach(f=>{
         const row=document.createElement("div");row.className="episode";
         row.innerHTML=`<div><strong>${f.episode?"الحلقة "+f.episode:esc(f.name)}</strong><div class="muted">${esc(f.name)}</div></div><button>تشغيل</button>`;
-        row.querySelector("button").addEventListener("click",()=>play(f));list.appendChild(row);
+        row.querySelector("button").addEventListener("click",()=>play(f));
+row.querySelector("strong").addEventListener("click",()=>play(f));
+list.appendChild(row);
       });
       content.appendChild(list);
     });
